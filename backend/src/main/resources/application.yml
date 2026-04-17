@@ -1,0 +1,57 @@
+spring:
+  application:
+    name: api-rate-limiter
+
+  profiles:
+    active: dev
+
+  datasource:
+    url: jdbc:mysql://localhost:3307/ratelimiter_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+    username: ratelimiter
+    password: ratelimiter123
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      connection-timeout: 30000
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+        format_sql: true
+
+  data:
+    redis:
+      host: localhost
+      port: 6380
+      timeout: 5000ms
+      lettuce:
+        pool:
+          max-active: 16
+          max-idle: 8
+          min-idle: 4
+
+server:
+  port: 8080
+
+app:
+  jwt:
+    secret: f4a8b7c3d2e1f6a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1b0c9d8e7f6
+    expiration-ms: 86400000
+
+  gateway:
+    target-base-url: http://localhost:8080/mock-backend
+
+  cors:
+    allowed-origins: http://localhost:3000,http://localhost:5173
+
+logging:
+  level:
+    com.ratelimiter: DEBUG
+    org.springframework.security: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
