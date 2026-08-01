@@ -36,7 +36,7 @@ public class GatewayService {
     private String targetBaseUrl;
 
     // Auto-blacklist threshold: if IP exceeds limit 5 times within 10 min, auto-blacklist
-    private static final int ABUSE_THRESHOLD = 5;
+    private static final int ABUSE_THRESHOLD = 100;
     private static final int ABUSE_WINDOW_MINUTES = 10;
 
     public ResponseEntity<String> processRequest(HttpServletRequest request, String path, String body) {
