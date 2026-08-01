@@ -10,12 +10,11 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
-  const handleLogin = async (e) => {
-    e.preventDefault();
+  const doLogin = async (user, pass) => {
     setLoading(true);
     setError('');
     try {
-      const res = await api.post('/auth/login', { username, password });
+      const res = await api.post('/auth/login', { username: user, password: pass });
       localStorage.setItem('token', res.data.data.token);
       localStorage.setItem('username', res.data.data.username);
       localStorage.setItem('role', res.data.data.role);
@@ -26,6 +25,13 @@ export default function Login() {
       setLoading(false);
     }
   };
+
+  const handleLogin = (e) => {
+    e.preventDefault();
+    doLogin(username, password);
+  };
+
+  const handleGuest = () => doLogin('guest', 'guest1234');
 
   return (
     <div className="min-h-screen bg-dark-950 flex items-center justify-center p-4">
@@ -62,6 +68,21 @@ export default function Login() {
             {loading ? <Loader2 size={18} className="animate-spin" /> : null}
             {loading ? 'Signing in...' : 'Sign In'}
           </button>
+
+          <div className="flex items-center gap-3">
+            <div className="flex-1 h-px bg-dark-800" />
+            <span className="text-xs text-dark-600">or</span>
+            <div className="flex-1 h-px bg-dark-800" />
+          </div>
+
+          <button type="button" onClick={handleGuest} disabled={loading}
+            className="w-full py-2.5 text-sm text-dark-400 border border-dark-700 rounded-lg hover:text-white hover:border-dark-600 transition-colors disabled:opacity-50">
+            Explore as Guest →
+          </button>
+
+          <p className="text-center text-xs text-dark-600">
+            Guest access is read-only
+          </p>
         </form>
       </div>
     </div>
