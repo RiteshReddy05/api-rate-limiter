@@ -69,8 +69,7 @@ public class IpRuleService {
                 .orElseThrow(() -> new ResourceNotFoundException("IP rule not found"));
 
         // Clear from cache
-        String cacheKey = rule.getRuleType() == IpRule.RuleType.WHITELIST ?
-                WHITELIST_CACHE_KEY : BLACKLIST_CACHE_KEY;
+        String cacheKey = rule.getRuleType() == IpRule.RuleType.WHITELIST ? WHITELIST_CACHE_KEY : BLACKLIST_CACHE_KEY;
         redisTemplate.delete(cacheKey + rule.getIpAddress());
 
         ipRuleRepository.delete(rule);
@@ -79,7 +78,8 @@ public class IpRuleService {
 
     public boolean isWhitelisted(String ipAddress) {
         String cached = redisTemplate.opsForValue().get(WHITELIST_CACHE_KEY + ipAddress);
-        if (cached != null) return true;
+        if (cached != null)
+            return true;
 
         boolean exists = ipRuleRepository.existsByIpAddressAndRuleType(ipAddress, IpRule.RuleType.WHITELIST);
         if (exists) {
@@ -90,7 +90,8 @@ public class IpRuleService {
 
     public boolean isBlacklisted(String ipAddress) {
         String cached = redisTemplate.opsForValue().get(BLACKLIST_CACHE_KEY + ipAddress);
-        if (cached != null) return true;
+        if (cached != null)
+            return true;
 
         boolean exists = ipRuleRepository.existsByIpAddressAndRuleType(ipAddress, IpRule.RuleType.BLACKLIST);
         if (exists) {
@@ -110,18 +111,17 @@ public class IpRuleService {
                 .ruleType(IpRule.RuleType.BLACKLIST)
                 .reason(reason)
                 .autoBlocked(true)
-                .expiresAt(LocalDateTime.now().plusHours(1))
+                .expiresAt(LocalDateTime.now().plusMinutes(2))
                 .build();
 
         ipRuleRepository.save(rule);
-        redisTemplate.opsForValue().set(BLACKLIST_CACHE_KEY + ipAddress, "1", Duration.ofHours(1));
+        redisTemplate.opsForValue().set(BLACKLIST_CACHE_KEY + ipAddress, "1", Duration.ofMinutes(2));
 
         log.warn("AUTO-BLACKLISTED IP: {} for reason: {}", ipAddress, reason);
     }
 
     private void cacheRule(IpRule rule) {
-        String key = rule.getRuleType() == IpRule.RuleType.WHITELIST ?
-                WHITELIST_CACHE_KEY : BLACKLIST_CACHE_KEY;
+        String key = rule.getRuleType() == IpRule.RuleType.WHITELIST ? WHITELIST_CACHE_KEY : BLACKLIST_CACHE_KEY;
         redisTemplate.opsForValue().set(key + rule.getIpAddress(), "1", Duration.ofMinutes(5));
     }
 
